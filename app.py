@@ -7,6 +7,54 @@ import os
 import pandas as pd
 from tensorflow.keras.applications.efficientnet import preprocess_input
 
+# ----- Start of model download block -----
+import os
+import requests
+from pathlib import Path
+import streamlit as st
+
+MODEL_PATH = "effnet.keras"
+
+# Read secret (works on cloud)
+DOWNLOAD_URL = st.secrets.get("DOWNLOAD_MODEL_URL", "")
+
+# Debug only (optional):
+st.write("🔒 DOWNLOAD_MODEL_URL present:", bool(DOWNLOAD_URL))
+
+def download_file(url, target_path):
+    target_path = Path(target_path)
+    if target_path.exists():
+        return
+    if not url:
+        raise ValueError("No DOWNLOAD_MODEL_URL provided")
+    
+    with requests.get(url, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        tmp = str(target_path) + ".part"
+        with open(tmp, "wb") as f:
+            for chunk in r.iter_content(chunk_size=8192):
+                if chunk:
+                    f.write(chunk)
+        Path(tmp).rename(target_path)
+
+# Try to download if model not present
+if not os.path.exists(MODEL_PATH):
+    if DOWNLOAD_URL:
+        st.info("Model file not found. Downloading model now...")
+        with st.spinner("Downloading model..."):
+            try:
+                download_file(DOWNLOAD_URL, MODEL_PATH)
+                st.success("Model downloaded successfully!")
+            except Exception as e:
+                st.error(f"❌ Failed to download model: {e}")
+                st.stop()
+    else:
+        st.error("❌ Model file missing AND no DOWNLOAD_MODEL_URL set in Secrets.")
+        st.stop()
+
+# ----- End of model download block -----
+
+
 # Page settings
 st.set_page_config(page_title="Brain Tumour Classifier", layout="centered")
 
@@ -179,4 +227,5 @@ if uploaded_file:
             st.error(f"❌ Prediction failed: {e}")
 
 else:
+
     st.info("📁 Please upload an MRI image to begin.")
