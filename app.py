@@ -7,7 +7,7 @@ import os
 import pandas as pd
 from tensorflow.keras.applications.efficientnet import preprocess_input
 
-# ----- Start of model download block -----
+
 import os
 import requests
 from pathlib import Path
@@ -15,10 +15,10 @@ import streamlit as st
 
 MODEL_PATH = "effnet.keras"
 
-# Read secret (works on cloud)
+
 DOWNLOAD_URL = st.secrets.get("DOWNLOAD_MODEL_URL", "")
 
-# Debug only (optional):
+
 st.write("🔒 DOWNLOAD_MODEL_URL present:", bool(DOWNLOAD_URL))
 
 def download_file(url, target_path):
@@ -37,7 +37,7 @@ def download_file(url, target_path):
                     f.write(chunk)
         Path(tmp).rename(target_path)
 
-# Try to download if model not present
+
 if not os.path.exists(MODEL_PATH):
     if DOWNLOAD_URL:
         st.info("Model file not found. Downloading model now...")
@@ -52,20 +52,19 @@ if not os.path.exists(MODEL_PATH):
         st.error("❌ Model file missing AND no DOWNLOAD_MODEL_URL set in Secrets.")
         st.stop()
 
-# ----- End of model download block -----
 
 
-# Page settings
+
 st.set_page_config(page_title="Brain Tumour Classifier", layout="centered")
 
-# Model + preprocessing config
+
 IMAGE_SIZE = 150
 LABELS = ['glioma_tumor', 'no_tumor', 'meningioma_tumor', 'pituitary_tumor']
 MODEL_PATH = "effnet.keras"
 
-# Confidence thresholds for each class (adjust based on your needs)
+
 CONFIDENCE_THRESHOLDS = {
-    'glioma_tumor': 0.6,      # Higher threshold for difficult classes
+    'glioma_tumor': 0.6,      
     'pituitary_tumor': 0.6,
     'meningioma_tumor': 0.4,
     'no_tumor': 0.4
@@ -85,11 +84,11 @@ def preprocess_image(image):
     """
     Enhanced preprocessing with data augmentation techniques
     """
-    # Convert to RGB if needed
+    
     if image.mode != 'RGB':
         image = image.convert('RGB')
     
-    # Resize to match training
+   
     img = image.resize((IMAGE_SIZE, IMAGE_SIZE))
     
     # Convert to array
@@ -109,7 +108,7 @@ def ensemble_prediction(model, image, n_predictions=5):
     
     for i in range(n_predictions):
         if i == 0:
-            # Original image
+           
             arr = original_arr.copy()
         else:
             # Slight variations (rotation, brightness)
